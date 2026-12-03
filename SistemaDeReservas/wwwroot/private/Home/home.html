@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Painel de Salas - Home</title>
+  <style>
+    #abaReserva {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      padding: 24px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <h1>Salas Disponíveis</h1>
+  <p id="status"></p>
+
+  <div id="painelSalas">Carregando salas...</div>
+
+  <div id="abaReserva" style="display: none;">
+    <h2>Fazer Reserva</h2>
+    <p id="salaSelecionadaTexto"></p>
+
+    <form id="reservaForm">
+      <input type="hidden" id="salaIdInput" />
+
+      <label>
+        Responsável (Nome):
+        <input type="text" id="responsavelNome" required />
+      </label>
+      <br /><br />
+
+      <label>
+        E-mail do Responsável:
+        <input type="email" id="responsavelEmail" required />
+      </label>
+      <br /><br />
+
+      <label>
+        Início:
+        <input type="datetime-local" id="inicioInput" value="2026-12-03T16:30" required />
+      </label>
+      <br /><br />
+
+      <label>
+        Fim:
+        <input type="datetime-local" id="fimInput" value="2026-12-03T17:30" required />
+      </label>
+      <br /><br />
+
+      <button type="submit">Confirmar Reserva</button>
+      <button type="button" id="fecharAbaBtn">Cancelar / Fechar</button>
+    </form>
+  </div>
+
+  <script src="Home.js"></script>
+</body>
+</html>
