@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -20,6 +19,7 @@
 
     <p id="mensagem"></p>
 
+    <script src="/App.js"></script>
     <script>
 
         const formulario = document.getElementById("formLogin");
@@ -27,7 +27,7 @@
         formulario.addEventListener("submit", async (event) => {
             event.preventDefault();
 
-            const email = document.getElementById("email").value;
+            const email = document.getElementById("email").value.trim();
             const senha = document.getElementById("senha").value;
 
             const mensagem = document.getElementById("mensagem");
@@ -47,7 +47,7 @@
                 if (resposta.ok) {
                     const dados = await resposta.json();
 
-                    sessionStorage.setItem("token", dados.token);
+                    saveAuthSession(dados.token, email);
 
                     window.location.href = "../private/Home/home.html";
                 } else {
