@@ -45,6 +45,10 @@
                 });
 
                 if (resposta.ok) {
+                    const dados = await resposta.json();
+
+                    sessionStorage.setItem("token", dados.token);
+
                     window.location.href = "../private/home.html";
                 } else {
                     mensagem.textContent = await resposta.text();

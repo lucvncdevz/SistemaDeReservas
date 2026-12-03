@@ -4,6 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <title>Página inicial</title>
+    <script>const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        window.location.href = "../index.html?erro=login";
+    }</script>
 </head>
 <body>
 

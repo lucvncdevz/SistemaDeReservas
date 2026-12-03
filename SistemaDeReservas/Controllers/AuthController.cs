@@ -1,7 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using SistemaDeReservas.Data;
 using SistemaDeReservas.Model;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace SistemaDeReservas.Controllers
 {
@@ -10,10 +14,14 @@ namespace SistemaDeReservas.Controllers
     public class AuthController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        public AuthController(AppDbContext context)
+        public AuthController(
+            AppDbContext context,
+            IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         [HttpPost("cadastro")]
@@ -55,15 +63,50 @@ namespace SistemaDeReservas.Controllers
             if (!senhaCorreta)
                 return Unauthorized("E-mail ou senha inválidos.");
 
+            var claims = new[]
+            {
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    usuario.id.ToString()
+                ),
+
+                new Claim(
+                    ClaimTypes.Name,
+                    usuario.Nome
+                ),
+
+                new Claim(
+                    ClaimTypes.Email,
+                    usuario.Email
+                )
+            };
+
+            var chave = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(
+                    _configuration["Jwt:Key"]!
+                )
+            );
+
+            var credenciais = new SigningCredentials(
+                chave,
+                SecurityAlgorithms.HmacSha256
+            );
+
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddHours(1),
+                signingCredentials: credenciais
+            );
+
+            var tokenGerado = new JwtSecurityTokenHandler()
+                .WriteToken(token);
+
             return Ok(new
             {
                 mensagem = "Login realizado com sucesso!",
-                usuario = new
-                {
-                    usuario.id,
-                    usuario.Nome,
-                    usuario.Email
-                }
+                token = tokenGerado
             });
         }
     }
@@ -71,13 +114,16 @@ namespace SistemaDeReservas.Controllers
     public class CadastroDto
     {
         public string Nome { get; set; } = string.Empty;
+
         public string Email { get; set; } = string.Empty;
+
         public string Senha { get; set; } = string.Empty;
     }
 
     public class LoginDto
     {
         public string Email { get; set; } = string.Empty;
+
         public string Senha { get; set; } = string.Empty;
     }
 }
