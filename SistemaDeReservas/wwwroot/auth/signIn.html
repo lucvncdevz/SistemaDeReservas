@@ -1,57 +1,166 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <meta charset="utf-8" />
-    <title></title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sing Up | Sistema de Reserva</title>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <h1>Criar conta</h1>
 
-    <form id="formCadastro">
-        <input type="text" id="nome" placeholder="Nome" required>
+    <header>
+        <div class="logo-container">
+            <img src="../img/logo.png" alt="Logo do Sistema de Reserva">
+            <span>Sistema de Reserva</span>
+        </div>
 
-        <input type="email" id="email" placeholder="E-mail" required>
+        <nav aria-label="Navegação principal">
+            <a href="../private/Home/home.html">Home</a>
+            <a href="login.html">Sing-in</a>
+            <a href="signIn.html" aria-current="page">Sing-up</a>
+        </nav>
+    </header>
 
-        <input type="password" id="senha" placeholder="Senha" required>
+    <main>
+        <section class="auth-card">
+            <h2>Registrar usuário</h2>
 
-        <button type="submit">Cadastrar</button>
-    </form>
+            <form id="formCadastro" class="auth-form" novalidate>
+                <div class="form-fields">
+                    <div class="form-group">
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" name="nome" placeholder="Seu nome completo"
+                               autocomplete="name" required>
+                    </div>
 
-    <p id="mensagem"></p>
-</body>
-<script>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="exemplo@email.com"
+                               autocomplete="email" required>
+                    </div>
 
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="senha">Senha</label>
+                            <div class="password-field">
+                                <input type="password" id="senha" name="senha" placeholder="********"
+                                       autocomplete="new-password" minlength="6" required>
+                                <button type="button" class="toggle-password" data-target="senha"
+                                        aria-label="Mostrar senha" aria-pressed="false">
+                                    Mostrar
+                                </button>
+                            </div>
+                        </div>
 
-    const formulario = document.getElementById("formCadastro");
+                        <div class="form-group">
+                            <label for="confirmarSenha">Confirmar senha</label>
+                            <div class="password-field">
+                                <input type="password" id="confirmarSenha" name="confirmarSenha" placeholder="********"
+                                       autocomplete="new-password" minlength="6" required>
+                                <button type="button" class="toggle-password" data-target="confirmarSenha"
+                                        aria-label="Mostrar confirmação de senha" aria-pressed="false">
+                                    Mostrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
-    formulario.addEventListener("submit", async (event) => {
-        event.preventDefault();
+                    <p id="mensagem" class="form-message" role="status" aria-live="polite"></p>
+                </div>
 
-        const nome = document.getElementById("nome").value;
-        const email = document.getElementById("email").value;
-        const senha = document.getElementById("senha").value;
+                <div class="button-container">
+                    <button type="submit" id="btnEnviar">Enviar</button>
+                </div>
+            </form>
 
-        const resposta = await fetch("/api/Auth/cadastro", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                nome: nome,
-                email: email,
-                senha: senha
-            })
+            <p class="auth-footer">Já tem uma conta? <a href="login.html">Entrar</a></p>
+        </section>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("formCadastro");
+        const mensagem = document.getElementById("mensagem");
+        const botao = document.getElementById("btnEnviar");
+
+        // Exibe mensagem de erro ou sucesso
+        function mostrarMensagem(texto, tipo) {
+            mensagem.textContent = texto;
+            mensagem.classList.toggle("is-error", tipo === "erro");
+            mensagem.classList.toggle("is-success", tipo === "sucesso");
+        }
+
+        // Liga/desliga o estado de carregamento do botão
+        function setCarregando(carregando) {
+            botao.disabled = carregando;
+            botao.textContent = carregando ? "Enviando..." : "Enviar";
+        }
+
+        // Mostrar / ocultar senha
+        document.querySelectorAll(".toggle-password").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const campo = document.getElementById(btn.dataset.target);
+                const mostrar = campo.type === "password";
+
+                campo.type = mostrar ? "text" : "password";
+                btn.textContent = mostrar ? "Ocultar" : "Mostrar";
+                btn.setAttribute("aria-pressed", String(mostrar));
+            });
         });
 
-        const mensagem = document.getElementById("mensagem");
+        formulario.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            mostrarMensagem("", null);
 
-        if (resposta.ok) {
-            mensagem.textContent = "Cadastro realizado!";
-        } else {
-            mensagem.textContent = await resposta.text();
-        }
-    });
+            const nome = document.getElementById("nome").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const senha = document.getElementById("senha").value;
+            const confirmarSenha = document.getElementById("confirmarSenha").value;
 
+            // Validações no front-end
+            if (!nome || !email || !senha || !confirmarSenha) {
+                mostrarMensagem("Preencha todos os campos.", "erro");
+                return;
+            }
 
-</script>
+            if (!formulario.checkValidity()) {
+                mostrarMensagem("Verifique o e-mail e use uma senha com pelo menos 6 caracteres.", "erro");
+                return;
+            }
+
+            if (senha !== confirmarSenha) {
+                document.getElementById("confirmarSenha").setAttribute("aria-invalid", "true");
+                mostrarMensagem("As senhas não coincidem.", "erro");
+                return;
+            }
+
+            document.getElementById("confirmarSenha").removeAttribute("aria-invalid");
+            setCarregando(true);
+
+            try {
+                const resposta = await fetch("/api/Auth/cadastro", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ nome, email, senha })
+                });
+
+                if (resposta.ok) {
+                    mostrarMensagem("Cadastro realizado! Redirecionando para o login...", "sucesso");
+                    formulario.reset();
+
+                    setTimeout(() => {
+                        window.location.href = "login.html";
+                    }, 1500);
+                } else {
+                    mostrarMensagem(await resposta.text(), "erro");
+                    setCarregando(false);
+                }
+            } catch (erro) {
+                mostrarMensagem("Não foi possível conectar à API.", "erro");
+                setCarregando(false);
+            }
+        });
+    </script>
+</body>
 </html>

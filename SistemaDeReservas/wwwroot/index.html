@@ -4,13 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Reservas</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <h1>Sistema de Reservas</h1>
 
-    <p>Bem-vindo!</p>
+    <header>
+        <div class="logo-container">
+            <img src="img/logo.png" alt="Logo do Sistema de Reserva">
+            <span>Sistema de Reserva</span>
+        </div>
 
-    <a href="auth/signIn.html">Criar conta</a>
-    <a href="auth/login.html">Login</a>
+        <nav aria-label="Navegação principal">
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="auth/login.html">Sing-in</a>
+            <a href="auth/signIn.html">Sing-up</a>
+        </nav>
+    </header>
+
+    <main class="main--top">
+        <div class="page-stack">
+
+            <!-- Apresentação -->
+            <section class="panel hero">
+                <h1>Sistema de Reservas</h1>
+                <p class="hero-text">
+                    Bem-vindo! Consulte as salas disponíveis e faça suas reservas de forma
+                    rápida e organizada.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="auth/signIn.html" class="btn-submit">Criar conta</a>
+                    <a href="auth/login.html" class="btn-secondary">Login</a>
+                </div>
+            </section>
+
+            <!-- Créditos -->
+            <section class="panel" aria-labelledby="tituloCreditos">
+                <h2 id="tituloCreditos" class="section-title">Créditos</h2>
+
+                <div class="card-grid">
+                    <article class="info-card">
+                        <h3>Lucas Vinicius</h3>
+                        <p class="info-detail">Diretor. Programador do Back-end. Supervisor.</p>
+                        <span class="badge">Goated</span>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Maria Paula</h3>
+                        <p class="info-detail">Programadora do Front-end. Designer. Suporte emocional.</p>
+                        <span class="badge">Goated</span>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Lenaldo Vinicius</h3>
+                        <p class="info-detail">Programador do Front-end. Designer secundário.</p>
+                        <p class="info-note">Só existe no time porque não fez nada.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Ferramentas -->
+            <section class="panel" aria-labelledby="tituloFerramentas">
+                <h2 id="tituloFerramentas" class="section-title">Ferramentas utilizadas</h2>
+
+                <div class="card-grid">
+                    <article class="info-card">
+                        <h3>Visual Studio 2022</h3>
+                        <p class="info-detail">Programação geral</p>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Supabase</h3>
+                        <p class="info-detail">Banco de dados</p>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Canva</h3>
+                        <p class="info-detail">Design</p>
+                    </article>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Sistema de Reservas &middot; 2026</p>
+    </footer>
+
 </body>
 </html>

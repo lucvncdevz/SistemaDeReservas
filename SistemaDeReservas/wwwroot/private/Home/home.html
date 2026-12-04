@@ -1,55 +1,69 @@
 ﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <title>Painel de Salas - Home</title>
-  <style>
-    #abaReserva {
-      position: fixed;
-      inset: 0;
-      background: #ffffff;
-      padding: 24px;
-      overflow-y: auto;
-      z-index: 1000;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Salas | Sistema de Reserva</title>
+    <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
-  <nav>
-    <a href="/private/VerReservas/verReservas.html">Ver Minhas Reservas</a>         
-    <a href="/index.html" id="logoutLink">Sair</a>
-  </nav>
 
-  <h1>Salas Disponíveis</h1>
-  <p id="status"></p>
+<!-- "auth-pending" mantém a página oculta até o Home.js confirmar o login -->
+<body class="auth-pending">
 
-  <div id="painelSalas">Carregando salas...</div>
+    <header>
+        <div class="logo-container">
+            <img src="../../img/logo.png" alt="Logo do Sistema de Reserva">
+            <span>Sistema de Reserva</span>
+        </div>
 
-  <div id="abaReserva" style="display: none;">
-    <h2>Fazer Reserva</h2>
-    <p id="salaSelecionadaTexto"></p>
+        <nav aria-label="Navegação principal">
+            <a href="/private/Home/home.html" aria-current="page">Home</a>
+            <a href="/private/VerReservas/verReservas.html">Ver Minhas Reservas</a>
+            <a href="/index.html" id="logoutLink" class="nav-logout">Sair</a>
+        </nav>
+    </header>
 
-    <form id="reservaForm">
-      <input type="hidden" id="salaIdInput" />
+    <main class="main--top">
+        <section class="panel">
+            <div class="panel-header">
+                <h1>Salas Disponíveis</h1>
+                <p id="status" class="page-status" role="status" aria-live="polite"></p>
+            </div>
 
-      <label>
-        Início:
-        <input type="datetime-local" id="inicioInput" value="2026-12-03T16:30" required />
-      </label>
-      <br /><br />
+            <div id="painelSalas">Carregando salas...</div>
+        </section>
+    </main>
 
-      <label>
-        Fim:
-        <input type="datetime-local" id="fimInput" value="2026-12-03T17:30" required />
-      </label>
-      <br /><br />
+    <!-- Janela de reserva (o Home.js controla o display) -->
+    <div id="abaReserva" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="tituloReserva">
+        <div class="modal-card">
+            <h2 id="tituloReserva">Fazer Reserva</h2>
+            <p id="salaSelecionadaTexto" class="modal-subtitle"></p>
 
-      <button type="submit">Confirmar Reserva</button>
-      <button type="button" id="fecharAbaBtn">Cancelar / Fechar</button>
-    </form>
-  </div>
+            <form id="reservaForm">
+                <input type="hidden" id="salaIdInput" />
 
-  <script src="/App.js"></script>
-  <script src="Home.js"></script>
+                <div class="form-group">
+                    <label for="inicioInput">Início</label>
+                    <input type="datetime-local" id="inicioInput" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="fimInput">Fim</label>
+                    <input type="datetime-local" id="fimInput" required />
+                </div>
+
+                <p id="reservaMensagem" class="form-message" role="alert" aria-live="assertive"></p>
+
+                <div class="button-row">
+                    <button type="submit">Confirmar Reserva</button>
+                    <button type="button" id="fecharAbaBtn" class="btn-secondary">Cancelar / Fechar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/App.js"></script>
+    <script src="Home.js"></script>
 </body>
 </html>

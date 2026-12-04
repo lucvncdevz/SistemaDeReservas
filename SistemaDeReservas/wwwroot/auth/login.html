@@ -3,34 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Sing In | Sistema de Reserva</title>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-    <h1>Entrar</h1>
+    <header>
+        <div class="logo-container">
+            <img src="../img/logo.png" alt="Logo do Sistema de Reserva">
+            <span>Sistema de Reserva</span>
+        </div>
 
-    <form id="formLogin">
-        <input type="email" id="email" placeholder="E-mail" required>
+        <nav aria-label="Navegação principal">
+            <a href="../private/Home/home.html">Home</a>
+            <a href="login.html" aria-current="page">Sing-in</a>
+            <a href="signIn.html">Sing-up</a>
+        </nav>
+    </header>
 
-        <input type="password" id="senha" placeholder="Senha" required>
+    <main>
+        <section class="auth-card auth-card--compact">
+            <h2>Entrar</h2>
 
-        <button type="submit">Entrar</button>
-    </form>
+            <form id="formLogin" class="auth-form" novalidate>
+                <div class="form-fields">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="exemplo@email.com"
+                               autocomplete="email" required>
+                    </div>
 
-    <p id="mensagem"></p>
+                    <div class="form-group">
+                        <label for="senha">Senha</label>
+                        <div class="password-field">
+                            <input type="password" id="senha" name="senha" placeholder="********"
+                                   autocomplete="current-password" required>
+                            <button type="button" class="toggle-password" data-target="senha"
+                                    aria-label="Mostrar senha" aria-pressed="false">
+                                Mostrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="mensagem" class="form-message" role="status" aria-live="polite"></p>
+                </div>
+
+                <div class="button-container">
+                    <button type="submit" id="btnEntrar">Entrar</button>
+                </div>
+            </form>
+
+            <p class="auth-footer">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+        </section>
+    </main>
 
     <script src="/App.js"></script>
     <script>
-
         const formulario = document.getElementById("formLogin");
+        const mensagem = document.getElementById("mensagem");
+        const botao = document.getElementById("btnEntrar");
+
+        function mostrarMensagem(texto, tipo) {
+            mensagem.textContent = texto;
+            mensagem.classList.toggle("is-error", tipo === "erro");
+            mensagem.classList.toggle("is-success", tipo === "sucesso");
+        }
+
+        function setCarregando(carregando) {
+            botao.disabled = carregando;
+            botao.textContent = carregando ? "Entrando..." : "Entrar";
+        }
+
+        // Mostrar / ocultar senha
+        document.querySelectorAll(".toggle-password").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const campo = document.getElementById(btn.dataset.target);
+                const mostrar = campo.type === "password";
+
+                campo.type = mostrar ? "text" : "password";
+                btn.textContent = mostrar ? "Ocultar" : "Mostrar";
+                btn.setAttribute("aria-pressed", String(mostrar));
+            });
+        });
 
         formulario.addEventListener("submit", async (event) => {
             event.preventDefault();
+            mostrarMensagem("", null);
 
             const email = document.getElementById("email").value.trim();
             const senha = document.getElementById("senha").value;
 
-            const mensagem = document.getElementById("mensagem");
+            if (!email || !senha) {
+                mostrarMensagem("Informe e-mail e senha.", "erro");
+                return;
+            }
+
+            if (!formulario.checkValidity()) {
+                mostrarMensagem("Informe um e-mail válido.", "erro");
+                return;
+            }
+
+            setCarregando(true);
 
             try {
                 const resposta = await fetch("/api/Auth/login", {
@@ -38,10 +111,7 @@
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({
-                        email: email,
-                        senha: senha
-                    })
+                    body: JSON.stringify({ email, senha })
                 });
 
                 if (resposta.ok) {
@@ -51,14 +121,15 @@
 
                     window.location.href = "../private/Home/home.html";
                 } else {
-                    mensagem.textContent = await resposta.text();
+                    mostrarMensagem(await resposta.text(), "erro");
+                    setCarregando(false);
                 }
 
             } catch (erro) {
-                mensagem.textContent = "Não foi possível conectar à API.";
+                mostrarMensagem("Não foi possível conectar à API.", "erro");
+                setCarregando(false);
             }
         });
-
     </script>
 </body>
 </html>
