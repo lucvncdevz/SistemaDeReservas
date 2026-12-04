@@ -7,6 +7,11 @@ const salaSelecionadaTexto = document.getElementById("salaSelecionadaTexto");
 const salaIdInput = document.getElementById("salaIdInput");
 const reservaForm = document.getElementById("reservaForm");
 const fecharAbaBtn = document.getElementById("fecharAbaBtn");
+const confirmarReservaBtn = reservaForm
+  ? reservaForm.querySelector('button[type="submit"]')
+  : null;
+
+let enviandoReserva = false;
 
 function obterTokenSeguro() {
   if (typeof getValidAuthToken === "function") {
@@ -29,6 +34,17 @@ function limparSessaoSegura() {
     localStorage.removeItem("jwt_token");
     localStorage.removeItem("jwt_user_email");
   }
+}
+
+function montarHeadersJson(token) {
+  if (typeof buildAuthHeaders === "function") {
+    return buildAuthHeaders({ "Content-Type": "application/json" });
+  }
+  const headers = { "Content-Type": "application/json" };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
 }
 
 function atualizarEstadoLogin(mensagemCustomizada = "") {
@@ -68,7 +84,7 @@ function abrirAbaReserva(sala) {
   const id = sala.id ?? sala.Id;
   const nome = sala.nome ?? sala.Nome ?? `Sala ${id}`;
 
-  salaIdInput.value = id;
+  salaIdInput.value = String(id);
   salaSelecionadaTexto.textContent = `Sala escolhida: ${nome} (ID ${id})`;
   abaReserva.style.display = "block";
 }
@@ -134,6 +150,7 @@ async function carregarPainelSalas() {
 
 reservaForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (enviandoReserva) return;
 
   const token = obterTokenSeguro();
   if (!token) {
@@ -141,38 +158,53 @@ reservaForm.addEventListener("submit", async (e) => {
     return;
   }
 
-  const payload = {
-    salaId: Number(salaIdInput.value),
-    inicio: toBrasiliaIso(document.getElementById("inicioInput").value),
-    fim: toBrasiliaIso(document.getElementById("fimInput").value)
-  };
+  const salaId = Number(salaIdInput.value);
+  const inicioLocal = document.getElementById("inicioInput").value;
+  const fimLocal = document.getElementById("fimInput").value;
 
-  const headers = typeof buildAuthHeaders === "function"
-    ? buildAuthHeaders({ "Content-Type": "application/json" })
-    : {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      };
-
-  const resp = await fetch("/api/Reservas", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload)
-  });
-
-  const corpo = await resp.text();
-
-  if (resp.status === 401) {
-    limparSessaoSegura();
-    atualizarEstadoLogin("Sessão expirada ou inválida. Faça login novamente.");
+  if (!salaId || !inicioLocal || !fimLocal) {
+    atualizarEstadoLogin("Preencha a sala, o início e o fim da reserva.");
     return;
   }
 
-  atualizarEstadoLogin(`POST /api/Reservas -> ${resp.status}: ${corpo}`);
+  const payload = {
+    salaId,
+    inicio: toBrasiliaIso(inicioLocal),
+    fim: toBrasiliaIso(fimLocal)
+  };
 
-  if (resp.status === 201) {
-    reservaForm.reset();
-    fecharAbaReserva();
+  enviandoReserva = true;
+  if (confirmarReservaBtn) confirmarReservaBtn.disabled = true;
+  atualizarEstadoLogin("Enviando reserva...");
+
+  try {
+    const resp = await fetch("/api/Reservas", {
+      method: "POST",
+      headers: montarHeadersJson(token),
+      body: JSON.stringify(payload)
+    });
+
+    const corpo = await resp.text();
+
+    if (resp.status === 401) {
+      limparSessaoSegura();
+      atualizarEstadoLogin("Sessão expirada ou inválida. Faça login novamente.");
+      return;
+    }
+
+    if (resp.status === 201) {
+      reservaForm.reset();
+      fecharAbaReserva();
+      atualizarEstadoLogin("Reserva confirmada com sucesso!");
+      return;
+    }
+
+    atualizarEstadoLogin(`Erro ao reservar (${resp.status}): ${corpo}`);
+  } catch {
+    atualizarEstadoLogin("Não foi possível conectar à API para criar a reserva.");
+  } finally {
+    enviandoReserva = false;
+    if (confirmarReservaBtn) confirmarReservaBtn.disabled = false;
   }
 });
 
