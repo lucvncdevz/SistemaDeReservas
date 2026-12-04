@@ -1,13 +1,13 @@
 ﻿/* ================= VARIÁVEIS ================= */
 :root {
     /* Cores */
-    --bg-page: #495073;
+    --bg-page: #5594cc;
     --bg-surface: #c8d0d8;
-    --text: #111318;
+    --text: #193166;
     --text-muted: #4a5060;
-    --border: #1a1d26;
-    --accent: #495073;
-    --accent-hover: #3a4160;
+    --border: #2a5377;
+    --accent: #5594cc;
+    --accent-hover: #2a5377;
     --danger: #b3261e;
     --success: #1b6e3a;
     /* Espaçamento */
