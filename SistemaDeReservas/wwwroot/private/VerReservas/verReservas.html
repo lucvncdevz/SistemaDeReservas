@@ -3,20 +3,34 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minhas Reservas</title>
+    <title>Minhas Reservas | Sistema de Reserva</title>
+    <link rel="stylesheet" href="../../css/style.css">
 </head>
 <body>
-    <nav>
-        <a href="/private/Home/home.html">Salas</a>
-        <a href="/index.html" id="logoutLink">Sair</a>
-    </nav>
 
-    <h1>Minhas Reservas</h1>
-    <p id="status"></p>
+    <header>
+        <div class="logo-container">
+            <img src="../../img/logo.png" alt="Logo do Sistema de Reserva">
+            <span>Sistema de Reserva</span>
+        </div>
 
-    <hr />
+        <nav aria-label="Navegação principal">
+            <a href="/private/Home/home.html">Salas</a>
+            <a href="/private/VerReservas/verReservas.html" aria-current="page">Minhas Reservas</a>
+            <a href="/index.html" id="logoutLink" class="nav-logout">Sair</a>
+        </nav>
+    </header>
 
-    <div id="listaReservas">Carregando suas reservas...</div>
+    <main class="main--top">
+        <section class="panel">
+            <div class="panel-header">
+                <h1>Minhas Reservas</h1>
+                <p id="status" class="page-status" role="status" aria-live="polite"></p>
+            </div>
+
+            <div id="listaReservas">Carregando suas reservas...</div>
+        </section>
+    </main>
 
     <script src="/App.js"></script>
     <script src="./verReservas.js"></script>
