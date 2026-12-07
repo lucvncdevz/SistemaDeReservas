@@ -6,7 +6,8 @@
     <title>Minhas Reservas | Sistema de Reserva</title>
     <link rel="stylesheet" href="../../css/style.css">
 </head>
-<body>
+<!-- "auth-pending" mantém a página oculta até o verReservas.js confirmar o login -->
+<body class="auth-pending">
 
     <header>
         <div class="logo-container">
@@ -28,9 +29,40 @@
                 <p id="status" class="page-status" role="status" aria-live="polite"></p>
             </div>
 
-            <div id="listaReservas">Carregando suas reservas...</div>
+            <div id="listaReservas" class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">Carregando suas reservas...</div>
         </section>
     </main>
+
+    <!-- Janela de gerenciamento (o verReservas.js controla o display) -->
+    <div id="abaReserva" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="tituloReserva">
+        <div class="modal-card">
+            <h2 id="tituloReserva">Gerenciar Reserva</h2>
+            <p id="reservaSelecionadaTexto" class="modal-subtitle"></p>
+
+            <form id="reservaForm">
+                <input type="hidden" id="reservaIdInput" />
+                <input type="hidden" id="salaIdInput" />
+
+                <div class="form-group">
+                    <label for="inicioInput">Novo início</label>
+                    <input type="datetime-local" id="inicioInput" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="fimInput">Novo fim</label>
+                    <input type="datetime-local" id="fimInput" required />
+                </div>
+
+                <p id="reservaMensagem" class="form-message" role="alert" aria-live="assertive"></p>
+
+                <div class="button-row">
+                    <button type="submit" id="salvarBtn">Salvar nova data</button>
+                    <button type="button" id="excluirBtn" class="btn-secondary btn-danger">Excluir reserva</button>
+                    <button type="button" id="fecharAbaBtn" class="btn-secondary">Fechar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script src="/App.js"></script>
     <script src="./verReservas.js"></script>
