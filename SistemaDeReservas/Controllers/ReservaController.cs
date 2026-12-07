@@ -24,15 +24,29 @@ namespace SistemaDeReservas.Controllers
             _db = db;
         }
 
+        [Authorize]
         [HttpGet]
         public async Task<ActionResult<List<ReservaDto>>> GetReservas(
             [FromQuery] long? salaId,
             [FromQuery] string? data,
-            CancellationToken ct)
+            [FromQuery] bool todas = false,
+            CancellationToken ct = default)
         {
             var query = _db.Reservas
                 .AsNoTracking()
                 .Where(r => r.Status == "confirmada");
+
+            if (!todas)
+            {
+                var emailToken = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
+                if (string.IsNullOrWhiteSpace(emailToken))
+                {
+                    return Unauthorized(new { erro = "Token sem claim de e-mail do usuário." });
+                }
+
+                var emailNormalizado = emailToken.Trim().ToLower();
+                query = query.Where(r => r.ResponsavelEmail != null && r.ResponsavelEmail.ToLower() == emailNormalizado);
+            }
 
             if (salaId.HasValue)
             {

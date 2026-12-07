@@ -75,12 +75,12 @@ if (logoutLink) {
 async function carregarReservas() {
     const token = obterTokenSeguro();
     if (!token) {
-        listaReservasEl.textContent = "Faça login para visualizar as reservas.";
+        listaReservasEl.textContent = "Faça login para visualizar suas reservas.";
         atualizarEstadoLogin("Deslogado");
         return;
     }
 
-    listaReservasEl.textContent = "Carregando reservas...";
+    listaReservasEl.textContent = "Carregando suas reservas...";
 
     try {
         const resp = await fetch("/api/Reservas", {
@@ -104,7 +104,7 @@ async function carregarReservas() {
         listaReservasEl.innerHTML = "";
 
         if (!Array.isArray(reservas) || !reservas.length) {
-            listaReservasEl.textContent = "Nenhuma reserva confirmada encontrada.";
+            listaReservasEl.textContent = "Você ainda não possui reservas confirmadas.";
             return;
         }
 
@@ -112,7 +112,6 @@ async function carregarReservas() {
             const id = r.id ?? r.Id ?? "";
             const salaId = r.salaId ?? r.SalaId ?? "";
             const salaNome = r.salaNome ?? r.SalaNome ?? (salaId ? `Sala ${salaId}` : "");
-            const responsavel = r.responsavelNome ?? r.ResponsavelNome ?? r.nomeUsuario ?? r.NomeUsuario ?? "";
             const statusReserva = r.status ?? r.Status ?? "";
             const inicio = formatarDataHora(r.inicio ?? r.Inicio);
             const fim = formatarDataHora(r.fim ?? r.Fim);
@@ -125,7 +124,6 @@ async function carregarReservas() {
 
             const detalhes = document.createElement("p");
             const partes = [];
-            if (responsavel) partes.push(`Responsável: ${responsavel}`);
             if (inicio) partes.push(`Início: ${inicio}`);
             if (fim) partes.push(`Fim: ${fim}`);
             if (statusReserva) partes.push(`Status: ${statusReserva}`);
