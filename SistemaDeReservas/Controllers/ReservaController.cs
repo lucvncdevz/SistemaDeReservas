@@ -26,27 +26,36 @@ namespace SistemaDeReservas.Controllers
 
         [HttpGet]
         public async Task<ActionResult<List<ReservaDto>>> GetReservas(
-            [FromQuery] long salaId,
-            [FromQuery] string data,
+            [FromQuery] long? salaId,
+            [FromQuery] string? data,
             CancellationToken ct)
         {
-            if (!DateOnly.TryParseExact(data, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dia))
+            var query = _db.Reservas
+                .AsNoTracking()
+                .Where(r => r.Status == "confirmada");
+
+            if (salaId.HasValue)
             {
-                return BadRequest(new { erro = "Parâmetro 'data' inválido. Use YYYY-MM-DD." });
+                query = query.Where(r => r.SalaId == salaId.Value);
             }
 
-            var inicioDiaLocal = dia.ToDateTime(TimeOnly.MinValue);
-            var fimDiaLocal = dia.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            if (!string.IsNullOrWhiteSpace(data))
+            {
+                if (!DateOnly.TryParseExact(data, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dia))
+                {
+                    return BadRequest(new { erro = "Parâmetro 'data' inválido. Use YYYY-MM-DD." });
+                }
 
-            var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(inicioDiaLocal, BrTimeZone);
-            var fimUtc = TimeZoneInfo.ConvertTimeToUtc(fimDiaLocal, BrTimeZone);
+                var inicioDiaLocal = dia.ToDateTime(TimeOnly.MinValue);
+                var fimDiaLocal = dia.AddDays(1).ToDateTime(TimeOnly.MinValue);
 
-            var reservas = await _db.Reservas
-                .AsNoTracking()
-                .Where(r => r.SalaId == salaId
-                         && r.Status == "confirmada"
-                         && r.Inicio < fimUtc
-                         && r.Fim > inicioUtc)
+                var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(inicioDiaLocal, BrTimeZone);
+                var fimUtc = TimeZoneInfo.ConvertTimeToUtc(fimDiaLocal, BrTimeZone);
+
+                query = query.Where(r => r.Inicio < fimUtc && r.Fim > inicioUtc);
+            }
+
+            var reservas = await query
                 .OrderBy(r => r.Inicio)
                 .Select(r => new ReservaDto(
                     r.Id,

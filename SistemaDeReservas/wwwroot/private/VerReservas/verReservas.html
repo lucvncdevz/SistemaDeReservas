@@ -1,11 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ver Reservas</title>
 </head>
 <body>
-    
+    <nav>
+        <a href="/private/Home/home.html">Salas</a>
+        <a href="/index.html" id="logoutLink">Sair</a>
+    </nav>
+
+    <h1>Todas as Reservas</h1>
+    <p id="status"></p>
+
+    <hr />
+
+    <div id="listaReservas">Carregando reservas...</div>
+
+    <script src="/App.js"></script>
+    <script src="/private/VerReservas/verReservas.js"></script>
 </body>
 </html>
