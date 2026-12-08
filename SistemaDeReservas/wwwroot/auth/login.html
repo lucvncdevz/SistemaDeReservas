@@ -59,77 +59,82 @@
 
     <script src="../App.js"></script>
     <script>
-        const formulario = document.getElementById("formLogin");
-        const mensagem = document.getElementById("mensagem");
-        const botao = document.getElementById("btnEntrar");
+                const formulario = document.getElementById("formLogin");
+                const mensagem = document.getElementById("mensagem");
+                const botao = document.getElementById("btnEntrar");
 
-        function mostrarMensagem(texto, tipo) {
-            mensagem.textContent = texto;
-            mensagem.classList.toggle("is-error", tipo === "erro");
-            mensagem.classList.toggle("is-success", tipo === "sucesso");
-        }
-
-        function setCarregando(carregando) {
-            botao.disabled = carregando;
-            botao.textContent = carregando ? "Entrando..." : "Entrar";
-        }
-
-        // Mostrar / ocultar senha
-        document.querySelectorAll(".toggle-password").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const campo = document.getElementById(btn.dataset.target);
-                const mostrar = campo.type === "password";
-
-                campo.type = mostrar ? "text" : "password";
-                btn.textContent = mostrar ? "Ocultar" : "Mostrar";
-                btn.setAttribute("aria-pressed", String(mostrar));
-            });
-        });
-
-        formulario.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            mostrarMensagem("", null);
-
-            const email = document.getElementById("email").value.trim();
-            const senha = document.getElementById("senha").value;
-
-            if (!email || !senha) {
-                mostrarMensagem("Informe e-mail e senha.", "erro");
-                return;
-            }
-
-            if (!formulario.checkValidity()) {
-                mostrarMensagem("Informe um e-mail válido.", "erro");
-                return;
-            }
-
-            setCarregando(true);
-
-            try {
-                const resposta = await fetch("/api/Auth/login", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ email, senha })
-                });
-
-                if (resposta.ok) {
-                    const dados = await resposta.json();
-
-                    saveAuthSession(dados.token, email);
-
-                    window.location.href = "../private/Home/home.html";
-                } else {
-                    mostrarMensagem(await resposta.text(), "erro");
-                    setCarregando(false);
+                function mostrarMensagem(texto, tipo) {
+                    mensagem.textContent = texto;
+                    mensagem.classList.toggle("is-error", tipo === "erro");
+                    mensagem.classList.toggle("is-success", tipo === "sucesso");
                 }
 
-            } catch (erro) {
-                mostrarMensagem("Não foi possível conectar à API.", "erro");
-                setCarregando(false);
-            }
-        });
+                function setCarregando(carregando) {
+                    botao.disabled = carregando;
+                    botao.textContent = carregando ? "Entrando..." : "Entrar";
+                }
+
+                // Mostrar / ocultar senha
+                document.querySelectorAll(".toggle-password").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const campo = document.getElementById(btn.dataset.target);
+                        const mostrar = campo.type === "password";
+
+                        campo.type = mostrar ? "text" : "password";
+                        btn.textContent = mostrar ? "Ocultar" : "Mostrar";
+                        btn.setAttribute("aria-pressed", String(mostrar));
+                    });
+                });
+
+                formulario.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+                    mostrarMensagem("", null);
+
+                    const email = document.getElementById("email").value.trim();
+                    const senha = document.getElementById("senha").value;
+
+                    if (!email || !senha) {
+                        mostrarMensagem("Informe e-mail e senha.", "erro");
+                        return;
+                    }
+
+                    if (!formulario.checkValidity()) {
+                        mostrarMensagem("Informe um e-mail válido.", "erro");
+                        return;
+                    }
+
+                    setCarregando(true);
+
+                    try {
+                        const resposta = await fetch("/api/Auth/login", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ email, senha })
+                        });
+
+                        if (resposta.ok) {
+                            const dados = await resposta.json();
+
+                            saveAuthSession(dados.token, email);
+
+                            // Ajuste o primeiro caminho se o seu admin.html estiver em outra pasta
+                            redirectAfterLogin(
+                                dados,
+                                "../private/Admin/admin.html",
+                                "../private/Home/home.html"
+                            );
+                        } else {
+                            mostrarMensagem(await resposta.text(), "erro");
+                            setCarregando(false);
+                        }
+
+                    } catch (erro) {
+                        mostrarMensagem("Não foi possível conectar à API.", "erro");
+                        setCarregando(false);
+                    }
+                });
     </script>
 </body>
 </html>

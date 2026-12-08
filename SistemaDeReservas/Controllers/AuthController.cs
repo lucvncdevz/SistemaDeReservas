@@ -6,7 +6,6 @@ using SistemaDeReservas.Model;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.AspNetCore.Authorization;
 
 namespace SistemaDeReservas.Controllers
 {
@@ -38,7 +37,8 @@ namespace SistemaDeReservas.Controllers
             {
                 Nome = dados.Nome,
                 Email = dados.Email,
-                Senha = BCrypt.Net.BCrypt.HashPassword(dados.Senha)
+                Senha = BCrypt.Net.BCrypt.HashPassword(dados.Senha),
+                Role = "User"
             };
 
             _context.Usuarios.Add(usuario);
@@ -79,6 +79,11 @@ namespace SistemaDeReservas.Controllers
                 new Claim(
                     ClaimTypes.Email,
                     usuario.Email
+                ),
+
+                new Claim(
+                    ClaimTypes.Role,
+                    usuario.Role
                 )
             };
 
@@ -107,7 +112,8 @@ namespace SistemaDeReservas.Controllers
             return Ok(new
             {
                 mensagem = "Login realizado com sucesso!",
-                token = tokenGerado
+                token = tokenGerado,
+                role = usuario.Role
             });
         }
     }

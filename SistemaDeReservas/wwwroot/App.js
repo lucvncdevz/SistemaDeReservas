@@ -9,13 +9,22 @@ function getAuthEmail() {
     return localStorage.getItem(AUTH_EMAIL_KEY) || "";
 }
 
-function isJwtExpired(token) {
+function parseJwtPayload(token) {
     try {
         const parts = token.split(".");
-        if (parts.length !== 3) return true;
-        const payloadJson = JSON.parse(
+        if (parts.length !== 3) return null;
+        return JSON.parse(
             atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))
         );
+    } catch {
+        return null;
+    }
+}
+
+function isJwtExpired(token) {
+    try {
+        const payloadJson = parseJwtPayload(token);
+        if (!payloadJson) return true;
         if (!payloadJson.exp) return false;
         return Date.now() >= payloadJson.exp * 1000;
     } catch {
@@ -31,6 +40,22 @@ function getValidAuthToken() {
         return null;
     }
     return token;
+}
+
+function getAuthRole() {
+    const token = getValidAuthToken();
+    if (!token) return "";
+    const payload = parseJwtPayload(token);
+    if (!payload) return "";
+    return (
+        payload.role ||
+        payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+        ""
+    );
+}
+
+function isAdmin() {
+    return getAuthRole().toLowerCase() === "admin";
 }
 
 function saveAuthSession(token, email = "") {
@@ -64,6 +89,11 @@ async function loginWithCredentials(email, senha) {
 
     saveAuthSession(dados.token, email);
     return dados;
+}
+
+function redirectAfterLogin(dadosLogin = null, adminUrl = "admin.html", userUrl = "index.html") {
+    const role = (dadosLogin?.role || getAuthRole() || "").toLowerCase();
+    window.location.href = role === "admin" ? adminUrl : userUrl;
 }
 
 function buildAuthHeaders(extraHeaders = {}) {

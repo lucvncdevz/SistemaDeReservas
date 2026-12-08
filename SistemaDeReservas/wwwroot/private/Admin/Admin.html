@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel Administrativo - Sistema de Reservas</title>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Painel Administrativo</h1>
+            <p id="adminInfo">Verificando permissões...</p>
+        </div>
+        <div>
+            <a href="/index.html">Voltar ao início</a>
+            <button id="btnLogout" type="button">Sair</button>
+        </div>
+    </header>
+
+    <div id="feedbackBanner" role="alert" hidden></div>
+
+    <main id="adminContent" hidden>
+        <nav aria-label="Seções do painel admin">
+            <button data-tab="reservas" type="button">Reservas</button>
+            <button data-tab="salas" type="button">Salas</button>
+            <button data-tab="usuarios" type="button">Usuários</button>
+        </nav>
+
+        <!-- ABA RESERVAS -->
+        <section id="tab-reservas">
+            <div>
+                <h2>Reservas cadastradas</h2>
+                <button id="btnRefreshReservas" type="button">Atualizar</button>
+            </div>
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sala</th>
+                            <th>Responsável</th>
+                            <th>E-mail</th>
+                            <th>Início</th>
+                            <th>Fim</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservasBody">
+                        <tr><td colspan="8">Carregando reservas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ABA SALAS -->
+        <section id="tab-salas" hidden>
+            <div>
+                <h2>Gerenciar salas</h2>
+                <button id="btnRefreshSalas" type="button">Atualizar</button>
+            </div>
+
+            <form id="formCriarSala">
+                <h3>Nova sala</h3>
+                <div>
+                    <label>
+                        Nome *
+                        <input type="text" id="salaNome" maxlength="120" required placeholder="Ex.: Sala 101" />
+                    </label>
+                    <label>
+                        Capacidade *
+                        <input type="number" id="salaCapacidade" min="1" required placeholder="Ex.: 20" />
+                    </label>
+                    <label>
+                        Localização
+                        <input type="text" id="salaLocalizacao" placeholder="Ex.: 2º andar" />
+                    </label>
+                    <label>
+                        Recursos
+                        <input type="text" id="salaRecursos" placeholder="Ex.: Projetor, TV, Lousa" />
+                    </label>
+                </div>
+                <label>
+                    <input type="checkbox" id="salaAtiva" checked />
+                    Sala ativa
+                </label>
+                <div>
+                    <button type="submit">Cadastrar sala</button>
+                </div>
+            </form>
+
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Capacidade</th>
+                            <th>Localização</th>
+                            <th>Recursos</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salasBody">
+                        <tr><td colspan="7">Carregando salas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ABA USUÁRIOS -->
+        <section id="tab-usuarios" hidden>
+            <div>
+                <h2>Usuários</h2>
+                <button id="btnRefreshUsuarios" type="button">Atualizar</button>
+            </div>
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Role</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usuariosBody">
+                        <tr><td colspan="5">Carregando usuários...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/App.js"></script>
+    <script src="Admin.js"></script>
+    <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    const content = document.getElementById("adminContent");
+                    const info = document.getElementById("adminInfo");
+                    if (typeof getValidAuthToken === "function" && typeof isAdmin === "function") {
+                        if (getValidAuthToken() && isAdmin()) {
+                            content.hidden = false;
+                            if (typeof getAuthEmail === "function") {
+                                const email = getAuthEmail();
+                                if (email) info.textContent = `Conectado como ${email} (Admin)`;
+                            }
+                        }
+                    }
+                });
+    </script>
+</body>
+</html>
