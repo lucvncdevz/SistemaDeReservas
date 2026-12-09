@@ -3,37 +3,47 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Painel Administrativo - Sistema de Reservas</title>
+    <title>Painel Administrativo | Sistema de Reserva</title>
+    <link rel="stylesheet" href="../../css/style.css?v=3">
 </head>
 <body>
+
     <header>
-        <div>
-            <h1>Painel Administrativo</h1>
-            <p id="adminInfo">Verificando permissões...</p>
+        <div class="logo-container">
+            <img src="../../img/logo.png" alt="Logo do Sistema de Reserva">
+            <div>
+                <h1>Painel Administrativo</h1>
+                <p id="adminInfo" class="header-info">Verificando permissões...</p>
+            </div>
         </div>
-        <div>
+
+        <nav aria-label="Navegação principal">
             <a href="/index.html">Voltar ao início</a>
-            <button id="btnLogout" type="button">Sair</button>
-        </div>
+            <button id="btnLogout" type="button" class="btn-secondary btn-sm">Sair</button>
+        </nav>
     </header>
 
+    <!-- Mensagens de sucesso/erro (o Admin.js controla o texto e o data-type) -->
     <div id="feedbackBanner" role="alert" hidden></div>
 
-    <main id="adminContent" hidden>
-        <nav aria-label="Seções do painel admin">
-            <button data-tab="reservas" type="button">Reservas</button>
-            <button data-tab="salas" type="button">Salas</button>
-            <button data-tab="usuarios" type="button">Usuários</button>
+    <!-- O Admin.js exibe este bloco só para administradores -->
+    <main id="adminContent" class="main--top main--column" hidden>
+
+        <nav class="tabs" aria-label="Seções do painel admin">
+            <button data-tab="reservas" type="button" class="tab">Reservas</button>
+            <button data-tab="salas" type="button" class="tab">Salas</button>
+            <button data-tab="usuarios" type="button" class="tab">Usuários</button>
         </nav>
 
         <!-- ABA RESERVAS -->
-        <section id="tab-reservas">
-            <div>
+        <section id="tab-reservas" class="panel">
+            <div class="panel-toolbar">
                 <h2>Reservas cadastradas</h2>
-                <button id="btnRefreshReservas" type="button">Atualizar</button>
+                <button id="btnRefreshReservas" type="button" class="btn-secondary btn-sm">Atualizar</button>
             </div>
-            <div>
-                <table>
+
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -54,43 +64,49 @@
         </section>
 
         <!-- ABA SALAS -->
-        <section id="tab-salas" hidden>
-            <div>
+        <section id="tab-salas" class="panel" hidden>
+            <div class="panel-toolbar">
                 <h2>Gerenciar salas</h2>
-                <button id="btnRefreshSalas" type="button">Atualizar</button>
+                <button id="btnRefreshSalas" type="button" class="btn-secondary btn-sm">Atualizar</button>
             </div>
 
-            <form id="formCriarSala">
+            <form id="formCriarSala" class="subpanel">
                 <h3>Nova sala</h3>
-                <div>
-                    <label>
-                        Nome *
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="salaNome">Nome *</label>
                         <input type="text" id="salaNome" maxlength="120" required placeholder="Ex.: Sala 101" />
-                    </label>
-                    <label>
-                        Capacidade *
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salaCapacidade">Capacidade *</label>
                         <input type="number" id="salaCapacidade" min="1" required placeholder="Ex.: 20" />
-                    </label>
-                    <label>
-                        Localização
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salaLocalizacao">Localização</label>
                         <input type="text" id="salaLocalizacao" placeholder="Ex.: 2º andar" />
-                    </label>
-                    <label>
-                        Recursos
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salaRecursos">Recursos</label>
                         <input type="text" id="salaRecursos" placeholder="Ex.: Projetor, TV, Lousa" />
-                    </label>
+                    </div>
                 </div>
-                <label>
+
+                <label class="checkbox-field" for="salaAtiva">
                     <input type="checkbox" id="salaAtiva" checked />
                     Sala ativa
                 </label>
-                <div>
+
+                <div class="button-container">
                     <button type="submit">Cadastrar sala</button>
                 </div>
             </form>
 
-            <div>
-                <table>
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -110,13 +126,14 @@
         </section>
 
         <!-- ABA USUÁRIOS -->
-        <section id="tab-usuarios" hidden>
-            <div>
+        <section id="tab-usuarios" class="panel" hidden>
+            <div class="panel-toolbar">
                 <h2>Usuários</h2>
-                <button id="btnRefreshUsuarios" type="button">Atualizar</button>
+                <button id="btnRefreshUsuarios" type="button" class="btn-secondary btn-sm">Atualizar</button>
             </div>
-            <div>
-                <table>
+
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -137,19 +154,19 @@
     <script src="/App.js"></script>
     <script src="Admin.js"></script>
     <script>
-                document.addEventListener("DOMContentLoaded", () => {
-                    const content = document.getElementById("adminContent");
-                    const info = document.getElementById("adminInfo");
-                    if (typeof getValidAuthToken === "function" && typeof isAdmin === "function") {
-                        if (getValidAuthToken() && isAdmin()) {
-                            content.hidden = false;
-                            if (typeof getAuthEmail === "function") {
-                                const email = getAuthEmail();
-                                if (email) info.textContent = `Conectado como ${email} (Admin)`;
-                            }
-                        }
+        document.addEventListener("DOMContentLoaded", () => {
+            const content = document.getElementById("adminContent");
+            const info = document.getElementById("adminInfo");
+            if (typeof getValidAuthToken === "function" && typeof isAdmin === "function") {
+                if (getValidAuthToken() && isAdmin()) {
+                    content.hidden = false;
+                    if (typeof getAuthEmail === "function") {
+                        const email = getAuthEmail();
+                        if (email) info.textContent = `Conectado como ${email} (Admin)`;
                     }
-                });
+                }
+            }
+        });
     </script>
 </body>
 </html>

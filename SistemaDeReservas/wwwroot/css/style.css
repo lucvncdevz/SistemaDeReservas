@@ -768,118 +768,8 @@ a.btn-secondary {
         width: 100%;
     }
 }
-/* =========================================================
-   MINHAS RESERVAS - cole este bloco no FINAL do style.css
-   (usa as variáveis da paleta nova, então acompanha as cores)
-   ========================================================= */
 
-/* Grade com os cards */
-#listaReservas {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: var(--space-md);
-    color: var(--text-muted);
-}
-
-/* Card de reserva */
-.reserva-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    padding: var(--space-md);
-    background-color: rgba(255, 255, 255, 0.55);
-    border: 1.5px solid var(--border);
-    border-left: 6px solid var(--accent);
-    border-radius: var(--radius-sm);
-    transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition);
-}
-
-    .reserva-card:hover {
-        background-color: rgba(255, 255, 255, 0.8);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-        transform: translateY(-2px);
-    }
-
-.reserva-card__topo {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-sm);
-}
-
-.reserva-card__titulo {
-    color: var(--text);
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.reserva-card__id {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-}
-
-/* Início / Fim */
-.reserva-card__detalhes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    padding-top: var(--space-sm);
-    border-top: 1px solid rgba(42, 83, 119, 0.25);
-}
-
-.reserva-card__linha {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    font-size: 0.95rem;
-}
-
-    .reserva-card__linha dt {
-        color: var(--text-muted);
-        font-weight: 600;
-    }
-
-    .reserva-card__linha dd {
-        color: var(--text);
-        text-align: right;
-    }
-
-/* Selo de status */
-.reserva-status {
-    flex-shrink: 0;
-    padding: 2px 10px;
-    border: 1.5px solid currentColor;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.reserva-status--confirmada {
-    color: var(--success);
-    background-color: rgba(27, 110, 58, 0.12);
-}
-
-.reserva-status--cancelada {
-    color: var(--danger);
-    background-color: rgba(179, 38, 30, 0.1);
-}
-
-.reserva-status--pendente {
-    color: var(--text-muted);
-    background-color: rgba(74, 80, 96, 0.1);
-}
-
-@media (max-width: 640px) {
-    #listaReservas {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Botão de ação perigosa (ex.: Excluir) */
+/* ================= BOTÃO DE AÇÃO PERIGOSA (ex.: Excluir) ================= */
 .btn-secondary.btn-danger {
     color: var(--danger);
     border-color: var(--danger);
@@ -889,3 +779,294 @@ a.btn-secondary {
         background-color: var(--danger);
         color: #ffffff;
     }
+
+/* =========================================================
+   PAINEL ADMINISTRATIVO - cole este bloco no FINAL do style.css
+   (usa as variáveis da paleta, então acompanha as cores)
+   ========================================================= */
+
+/* O atributo "hidden" precisa vencer regras como "main { display: flex }" */
+[hidden] {
+    display: none !important;
+}
+
+/* Campo numérico com o mesmo visual dos outros inputs */
+input[type="number"] {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    background-color: rgba(255, 255, 255, 0.35);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: background-color var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+/* Botão secundário pequeno (Atualizar, Sair) */
+.btn-secondary.btn-sm {
+    height: 40px;
+    padding: 0 var(--space-md);
+    font-size: 1rem;
+}
+
+/* ---------- Cabeçalho ---------- */
+.header-info {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+header nav {
+    align-items: center;
+}
+
+/* ---------- Layout em coluna (abas + painel) ---------- */
+main.main--column {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+/* ---------- Mensagens de sucesso / erro ---------- */
+#feedbackBanner {
+    position: sticky;
+    top: var(--space-sm);
+    z-index: 50;
+    width: calc(100% - 2 * var(--space-md));
+    max-width: 1100px;
+    margin: var(--space-md) auto 0;
+    padding: var(--space-sm) var(--space-md);
+    background-color: #e1f2e7;
+    border: 1.5px solid var(--success);
+    border-radius: var(--radius-sm);
+    color: var(--success);
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+}
+
+    #feedbackBanner[data-type="error"] {
+        background-color: #f8e3e1;
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+
+/* ---------- Abas ---------- */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    width: 100%;
+    max-width: 1100px;
+    padding: var(--space-xs);
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.tab {
+    flex: 1 1 140px;
+    height: 44px;
+    background-color: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+    .tab:hover {
+        background-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .tab:focus-visible {
+        outline: 3px solid rgba(73, 80, 115, 0.5);
+        outline-offset: 2px;
+    }
+
+/* Aba ativa: segue qual seção está visível (sem precisar de JavaScript) */
+#adminContent:has(#tab-reservas:not([hidden])) .tab[data-tab="reservas"],
+#adminContent:has(#tab-salas:not([hidden])) .tab[data-tab="salas"],
+#adminContent:has(#tab-usuarios:not([hidden])) .tab[data-tab="usuarios"] {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+/* ---------- Barra de título de cada painel ---------- */
+.panel-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+    .panel-toolbar h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+/* ---------- Formulário "Nova sala" ---------- */
+.subpanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md);
+    background-color: rgba(255, 255, 255, 0.45);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+    .subpanel h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .subpanel .button-container {
+        justify-content: flex-start;
+    }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-md);
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .checkbox-field input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+        cursor: pointer;
+    }
+
+/* ---------- Tabelas ---------- */
+.table-wrap {
+    overflow-x: auto;
+    background-color: rgba(255, 255, 255, 0.45);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.data-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+    .data-table th,
+    .data-table td {
+        padding: 10px 14px;
+        text-align: left;
+        vertical-align: middle;
+        border-bottom: 1px solid rgba(42, 83, 119, 0.25);
+    }
+
+    .data-table thead th {
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .data-table tbody tr {
+        transition: background-color var(--transition);
+    }
+
+        .data-table tbody tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* Coluna de ações */
+    .data-table td:last-child {
+        white-space: nowrap;
+    }
+
+    /* Mensagens "Carregando..." / "Nenhum registro" */
+    .data-table td[colspan] {
+        padding: var(--space-lg);
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    /* Botões e seletor gerados pelo Admin.js dentro da tabela */
+    .data-table button {
+        height: 34px;
+        margin: 2px 4px 2px 0;
+        padding: 0 12px;
+        background-color: transparent;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color var(--transition), color var(--transition);
+    }
+
+        .data-table button:hover {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .data-table button:focus-visible,
+        .data-table select:focus-visible {
+            outline: 3px solid rgba(73, 80, 115, 0.5);
+            outline-offset: 2px;
+        }
+
+        /* Botões "Excluir" (identificados pelo onclick gerado no JS) */
+        .data-table button[onclick^="handleExcluir"] {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+            .data-table button[onclick^="handleExcluir"]:hover {
+                background-color: var(--danger);
+                color: #ffffff;
+            }
+
+    .data-table select {
+        height: 34px;
+        margin-right: 6px;
+        padding: 0 8px;
+        background-color: rgba(255, 255, 255, 0.7);
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+@media (max-width: 640px) {
+    header nav {
+        justify-content: center;
+    }
+
+    .tab {
+        flex-basis: 100%;
+    }
+}
