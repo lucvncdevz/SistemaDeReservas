@@ -1,12 +1,15 @@
+
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 
 WORKDIR /src
 
-COPY ["SistemaDeReservas.csproj", "./"]
+COPY ["SistemaDeReservas/SistemaDeReservas.csproj", "SistemaDeReservas/"]
+
+WORKDIR /src/SistemaDeReservas
 
 RUN dotnet restore "SistemaDeReservas.csproj"
 
-COPY . .
+COPY SistemaDeReservas/. .
 
 RUN dotnet publish "SistemaDeReservas.csproj" -c Release -o /app/publish
 
@@ -18,4 +21,4 @@ COPY --from=build /app/publish .
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "dotnet SistemaDeReservas.dll --urls http://0.0.0.0:$PORT"]
+ENTRYPOINT ["sh", "-c", "dotnet SistemaDeReservas.dll --urls http://0.0.0.0:${PORT:-8080}"]
