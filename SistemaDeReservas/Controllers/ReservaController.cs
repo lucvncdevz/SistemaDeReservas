@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,14 +39,19 @@ namespace SistemaDeReservas.Controllers
 
             if (!todas)
             {
-                var emailToken = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
+                var emailToken = User.FindFirstValue(ClaimTypes.Email)
+                    ?? User.FindFirstValue("email");
+
                 if (string.IsNullOrWhiteSpace(emailToken))
                 {
                     return Unauthorized(new { erro = "Token sem claim de e-mail do usuário." });
                 }
 
                 var emailNormalizado = emailToken.Trim().ToLower();
-                query = query.Where(r => r.ResponsavelEmail != null && r.ResponsavelEmail.ToLower() == emailNormalizado);
+
+                query = query.Where(r =>
+                    r.ResponsavelEmail != null &&
+                    r.ResponsavelEmail.ToLower() == emailNormalizado);
             }
 
             if (salaId.HasValue)
@@ -55,9 +61,17 @@ namespace SistemaDeReservas.Controllers
 
             if (!string.IsNullOrWhiteSpace(data))
             {
-                if (!DateOnly.TryParseExact(data, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dia))
+                if (!DateOnly.TryParseExact(
+                    data,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var dia))
                 {
-                    return BadRequest(new { erro = "Parâmetro 'data' inválido. Use YYYY-MM-DD." });
+                    return BadRequest(new
+                    {
+                        erro = "Parâmetro 'data' inválido. Use YYYY-MM-DD."
+                    });
                 }
 
                 var inicioDiaLocal = dia.ToDateTime(TimeOnly.MinValue);
@@ -92,11 +106,17 @@ namespace SistemaDeReservas.Controllers
         {
             if (req.Fim <= req.Inicio)
             {
-                return BadRequest(new { erro = "O horário de término deve ser maior que o de início." });
+                return BadRequest(new
+                {
+                    erro = "O horário de término deve ser maior que o de início."
+                });
             }
 
-            var nomeToken = User.FindFirstValue(ClaimTypes.Name) ?? User.FindFirstValue("name");
-            var emailToken = User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
+            var nomeToken = User.FindFirstValue(ClaimTypes.Name)
+                ?? User.FindFirstValue("name");
+
+            var emailToken = User.FindFirstValue(ClaimTypes.Email)
+                ?? User.FindFirstValue("email");
 
             var responsavelNome = !string.IsNullOrWhiteSpace(nomeToken)
                 ? nomeToken.Trim()
@@ -115,7 +135,9 @@ namespace SistemaDeReservas.Controllers
             {
                 SalaId = req.SalaId,
                 ResponsavelNome = responsavelNome,
-                ResponsavelEmail = string.IsNullOrWhiteSpace(responsavelEmail) ? null : responsavelEmail,
+                ResponsavelEmail = string.IsNullOrWhiteSpace(responsavelEmail)
+                    ? null
+                    : responsavelEmail,
                 Inicio = req.Inicio.ToUniversalTime(),
                 Fim = req.Fim.ToUniversalTime(),
                 Status = "confirmada"
@@ -138,22 +160,82 @@ namespace SistemaDeReservas.Controllers
 
                 return CreatedAtAction(
                     nameof(GetReservas),
-                    new { salaId = dto.SalaId, data = dto.Inicio.ToOffset(BrTimeZone.GetUtcOffset(dto.Inicio)).ToString("yyyy-MM-dd") },
+                    new
+                    {
+                        salaId = dto.SalaId,
+                        data = dto.Inicio
+                            .ToOffset(BrTimeZone.GetUtcOffset(dto.Inicio))
+                            .ToString("yyyy-MM-dd")
+                    },
                     dto
                 );
             }
-            catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && pg.SqlState == "23P01")
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pg && pg.SqlState == "23P01")
             {
-                return Conflict(new { erro = "Já existe uma reserva confirmada nesse intervalo para esta sala." });
+                return Conflict(new
+                {
+                    erro = "Já existe uma reserva confirmada nesse intervalo para esta sala."
+                });
             }
-            catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && pg.SqlState == "23503")
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pg && pg.SqlState == "23503")
             {
                 return BadRequest(new { erro = "A sala informada não existe." });
             }
         }
+
+        [Authorize]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> ExcluirReserva(
+            long id,
+            CancellationToken ct)
+        {
+            var emailToken = User.FindFirstValue(ClaimTypes.Email)
+                ?? User.FindFirstValue("email");
+
+            if (string.IsNullOrWhiteSpace(emailToken))
+            {
+                return Unauthorized(new
+                {
+                    erro = "Token sem claim de e-mail do usuário."
+                });
+            }
+
+            var emailNormalizado = emailToken.Trim().ToLower();
+
+            var reserva = await _db.Reservas.FirstOrDefaultAsync(
+                r => r.Id == id &&
+                     r.ResponsavelEmail != null &&
+                     r.ResponsavelEmail.ToLower() == emailNormalizado,
+                ct
+            );
+
+            if (reserva == null)
+            {
+                return NotFound(new
+                {
+                    erro = "Reserva não encontrada ou você não tem permissão para excluí-la."
+                });
+            }
+
+            _db.Reservas.Remove(reserva);
+
+            await _db.SaveChangesAsync(ct);
+
+            return NoContent();
+        }
     }
 
-    public record ReservaDto(long Id, long SalaId, string ResponsavelNome, DateTimeOffset Inicio, DateTimeOffset Fim, string Status);
+    public record ReservaDto(
+        long Id,
+        long SalaId,
+        string ResponsavelNome,
+        DateTimeOffset Inicio,
+        DateTimeOffset Fim,
+        string Status
+    );
+
     public record CriarReservaRequest(
         long SalaId,
         string? ResponsavelNome,
