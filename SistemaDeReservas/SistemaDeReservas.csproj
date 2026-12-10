@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="img\logo.png" />
+    <None Include="wwwroot\img\logo.png" />
   </ItemGroup>
 
   <ItemGroup>
