@@ -1,22 +1,10 @@
 # Sistema de Reservas
 
-Aplicação web para gerenciamento de reservas de salas, desenvolvida com **C#**, **ASP.NET Core Web API**, **HTML**, **CSS**, **JavaScript** e **Supabase**.
+Aplicação web para gerenciamento de salas e reservas, desenvolvida como Projeto Final do curso de Desenvolvimento de Sistemas do SENAI.
 
-O sistema permite o gerenciamento de usuários, salas e reservas, utilizando uma API integrada a um banco de dados PostgreSQL.
+## Sobre o projeto
 
-## Demonstração
-
-- **Aplicação online:** https://sistemadereservas-2.onrender.com
-- **Repositório GitHub:** https://github.com/lucvncdevz/SistemaDeReservas
-- **DER (Diagrama Entidade-Relacionamento):** https://app.brmodeloweb.com/publicview/6b16b7ea93db9421c30bd4f5
-
-## Equipe de desenvolvimento
-
-| Integrante | Responsabilidade |
-|---|---|
-| Lucas | Backend |
-| Lenaldo Souza | Frontend |
-| Maria Paula | Frontend |
+O Sistema de Reservas tem como objetivo facilitar o gerenciamento de salas e o agendamento de reservas, permitindo organizar a disponibilidade dos espaços e manter os dados dos usuários e das reservas centralizados.
 
 ## Tecnologias utilizadas
 
@@ -25,95 +13,65 @@ O sistema permite o gerenciamento de usuários, salas e reservas, utilizando uma
 - ASP.NET Core Web API
 - Entity Framework Core
 - Npgsql
-- JWT (JSON Web Token)
-- BCrypt.Net
+- JWT para autenticação
+- BCrypt para criptografia de senhas
 
 ### Frontend
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
 
-### Banco de dados e infraestrutura
-- Supabase (PostgreSQL)
+### Banco de dados
+- PostgreSQL
+- Supabase
+
+### Hospedagem
 - Render
-- Docker
-- Git e GitHub
 
-## Funcionalidades
+## Acesso ao projeto
 
-- Cadastro de usuários.
-- Login e autenticação.
-- Armazenamento de senhas com BCrypt.
-- Autenticação baseada em JWT.
-- Consulta e gerenciamento de salas.
-- Gerenciamento de reservas.
-- Interface administrativa.
-- Integração com banco de dados PostgreSQL.
+**Aplicação publicada:**  
+https://sistemadereservas-2.onrender.com
 
-## Arquitetura do projeto
+**Repositório GitHub:**  
+https://github.com/lucvncdevz/SistemaDeReservas
 
-O sistema possui duas partes principais:
+## Modelagem do banco de dados
 
-**Backend:** responsável pelas regras de negócio, autenticação, comunicação com o banco de dados e disponibilização dos endpoints da API.
+A modelagem do banco foi desenvolvida utilizando o BRModelo Web, contemplando os modelos conceitual e lógico, além da implementação física no PostgreSQL.
 
-**Frontend:** responsável pela interface visual e pela comunicação com a API utilizando JavaScript.
+### Modelo conceitual
 
-Os arquivos estáticos do frontend ficam na pasta `wwwroot`, permitindo que o próprio ASP.NET Core disponibilize as páginas.
+O modelo conceitual representa as entidades do sistema e seus relacionamentos, incluindo as cardinalidades entre usuários, salas e reservas.
 
-## Estrutura de pastas
+[Visualizar modelo conceitual](https://app.brmodeloweb.com/publicview/6b1b08a05b94d261697a0a4e)
 
-```text
-SistemaDeReservas/
-│
-├── Controllers/
-│   ├── AuthController.cs
-│   └── SalasController.cs
-│
-├── Data/
-│   └── AppDbContext.cs
-│
-├── Model/
-│
-├── wwwroot/
-│   ├── auth/
-│   ├── private/
-│   │   └── Admin/
-│   ├── css/
-│   ├── js/
-│   └── index.html
-│
-├── Program.cs
-├── appsettings.json
-├── Dockerfile
-└── SistemaDeReservas.csproj
-```
+### Modelo lógico / DER
 
-*Estrutura resumida do projeto.*
+O Diagrama Entidade-Relacionamento representa a estrutura lógica dos dados e os relacionamentos entre as tabelas.
 
-## Banco de dados
+[Visualizar DER](https://app.brmodeloweb.com/publicview/6b16b7ea93db9421c30bd4f5)
 
-O banco de dados utiliza PostgreSQL, hospedado no Supabase.
+### Regras dos relacionamentos
 
-O sistema possui três tabelas principais:
+- Um usuário pode realizar nenhuma ou várias reservas.
+- Cada reserva deve estar obrigatoriamente vinculada a exatamente um usuário.
+- Uma sala pode possuir nenhuma ou várias reservas.
+- Cada reserva deve estar vinculada a exatamente uma sala.
 
-- `User`: armazena os dados dos usuários.
-- `salas`: armazena as informações das salas disponíveis.
-- `reservas`: armazena as reservas realizadas e seus respectivos dados.
+## Estrutura do banco de dados
 
-### Diagrama Entidade-Relacionamento (DER)
+O banco de dados utiliza três tabelas principais:
 
-O diagrama pode ser visualizado pelo link:
-
-[Visualizar DER no BRModelo Web](https://app.brmodeloweb.com/publicview/6b16b7ea93db9421c30bd4f5)
+| Tabela | Descrição |
+|---|---|
+| `User` | Armazena os dados dos usuários e seus níveis de acesso. |
+| `salas` | Armazena as informações das salas disponíveis. |
+| `reservas` | Armazena os agendamentos realizados pelos usuários. |
 
 ### Script SQL
 
-Os comandos abaixo criam as tabelas e o índice utilizados pelo sistema.
-
 ```sql
--- 1. Tabela de usuários
--- Aspas duplas necessárias porque "User" possui letra maiúscula.
-
 CREATE TABLE IF NOT EXISTS public."User" (
     id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
     "Nome" varchar NOT NULL,
@@ -121,8 +79,6 @@ CREATE TABLE IF NOT EXISTS public."User" (
     "Senha" varchar NOT NULL,
     "Role" varchar NOT NULL DEFAULT 'User'
 );
-
--- 2. Tabela de salas
 
 CREATE TABLE IF NOT EXISTS public.salas (
     id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
@@ -134,73 +90,73 @@ CREATE TABLE IF NOT EXISTS public.salas (
     criado_em timestamptz NOT NULL DEFAULT now()
 );
 
--- 3. Tabela de reservas
-
 CREATE TABLE IF NOT EXISTS public.reservas (
     id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
     sala_id bigint NOT NULL
         REFERENCES public.salas(id) ON DELETE RESTRICT,
-    usuario_id bigint
-        REFERENCES public."User"(id) ON DELETE SET NULL,
+    usuario_id bigint NOT NULL
+        REFERENCES public."User"(id) ON DELETE RESTRICT,
     responsavel_nome text NOT NULL,
     responsavel_email text NOT NULL,
     inicio timestamptz NOT NULL,
     fim timestamptz NOT NULL,
     status text NOT NULL DEFAULT 'confirmada',
     criado_em timestamptz NOT NULL DEFAULT now(),
-
     CONSTRAINT reservas_intervalo_valido
         CHECK (fim > inicio)
 );
-
--- 4. Índice para consultas por sala e período
 
 CREATE INDEX IF NOT EXISTS idx_reservas_sala_periodo
     ON public.reservas (sala_id, inicio, fim);
 ```
 
-### Relacionamentos
+**Observação:** O campo `usuario_id` é obrigatório (`NOT NULL`), garantindo que nenhuma reserva seja cadastrada sem um usuário relacionado. A restrição `ON DELETE RESTRICT` impede a exclusão de um usuário ou sala que possua reservas vinculadas.
 
-- Uma sala pode possuir várias reservas.
-- Uma reserva está vinculada obrigatoriamente a uma sala.
-- Uma reserva pode estar vinculada a um usuário.
-- Se um usuário for excluído, o campo `usuario_id` da reserva passa a ser `NULL`.
-- Se uma sala possuir reservas vinculadas, sua exclusão é impedida.
+## Funcionalidades
 
-## Como executar localmente
+- Cadastro de usuários.
+- Login e autenticação.
+- Armazenamento seguro de senhas com BCrypt.
+- Autenticação por JWT.
+- Consulta de salas.
+- Gerenciamento de reservas.
+- Separação de permissões por tipo de usuário.
 
-### 1. Pré-requisitos
+## Como executar o projeto localmente
+
+### Pré-requisitos
 
 - .NET SDK 7.0 ou compatível com o projeto.
+- Visual Studio ou Visual Studio Code.
+- Conta no Supabase.
 - Git.
-- Conta e projeto no Supabase.
 
-### 2. Clonar o repositório
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/lucvncdevz/SistemaDeReservas.git
 ```
 
-### 3. Entrar na pasta do projeto
+### 2. Entrar na pasta do projeto
 
 ```bash
 cd SistemaDeReservas/SistemaDeReservas
 ```
 
-### 4. Configurar as variáveis de ambiente
+### 3. Configurar as variáveis de ambiente
 
-Configure as seguintes variáveis:
+Configure as seguintes variáveis antes de executar a aplicação:
 
 | Variável | Descrição |
 |---|---|
-| `ConnectionStrings__DefaultConnection` | String de conexão do PostgreSQL |
-| `Jwt__Key` | Chave de assinatura JWT |
-| `Jwt__Issuer` | Emissor do token |
-| `Jwt__Audience` | Público destinatário do token |
+| `ConnectionStrings__DefaultConnection` | String de conexão com o PostgreSQL do Supabase. |
+| `Jwt__Key` | Chave secreta utilizada para assinar os tokens JWT. |
+| `Jwt__Issuer` | Emissor do token JWT. |
+| `Jwt__Audience` | Público destinatário do token JWT. |
 
-Não compartilhe credenciais nem envie chaves privadas ao GitHub.
+Não compartilhe suas credenciais nem envie arquivos com senhas para o GitHub.
 
-### 5. Executar a aplicação
+### 4. Executar a aplicação
 
 ```bash
 dotnet restore
@@ -209,57 +165,30 @@ dotnet run
 
 A aplicação será iniciada no endereço local informado pelo terminal.
 
-## API
+## Endpoints conhecidos da API
 
-A API utiliza endpoints no padrão ASP.NET Core.
-
-### Autenticação
-
-| Método | Endpoint | Descrição |
+| Método | Rota | Descrição |
 |---|---|---|
-| POST | `/api/Auth/cadastro` | Cadastro de usuário |
-| POST | `/api/Auth/login` | Autenticação de usuário |
+| POST | `/api/Auth/cadastro` | Realiza o cadastro de um usuário. |
+| POST | `/api/Auth/login` | Realiza o login do usuário. |
+| GET | `/api/Salas` | Consulta as salas cadastradas. |
 
-### Salas
+## Implantação
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/Salas` | Consulta de salas |
+O projeto está hospedado na plataforma Render, com o código-fonte armazenado no GitHub e o banco de dados PostgreSQL disponibilizado pelo Supabase.
 
-## Segurança
+A aplicação utiliza variáveis de ambiente para configurar a conexão com o banco de dados e os parâmetros de autenticação JWT.
 
-O projeto utiliza:
+## Equipe de desenvolvimento
 
-- BCrypt para armazenar senhas em formato de hash.
-- JWT para autenticação baseada em tokens.
-- Variáveis de ambiente para configuração de credenciais em produção.
-
-As credenciais do banco de dados e as chaves de assinatura não devem ser armazenadas em repositórios públicos.
-
-## Deploy
-
-A aplicação está hospedada no Render, utilizando Docker para construção e execução do ambiente.
-
-O banco de dados PostgreSQL é disponibilizado pelo Supabase.
-
-Para publicar atualizações:
-
-```bash
-git add .
-git commit -m "Descrição da alteração"
-git push origin master
-```
-
-Com a integração entre GitHub e Render, novos commits enviados para a branch `master` iniciam automaticamente um novo deploy, conforme a configuração do serviço.
-
-## Autores
-
-**Lucas** — Backend  
-**Lenaldo Souza** — Frontend  
-**Maria Paula** — Frontend
-
-Repositório: https://github.com/lucvncdevz/SistemaDeReservas
+| Integrante | Responsabilidade |
+|---|---|
+| Lucas | Desenvolvimento Backend |
+| Lenaldo Souza | Desenvolvimento Frontend |
+| Maria Paula | Desenvolvimento Frontend |
 
 ---
 
-Projeto desenvolvido como aplicação prática de desenvolvimento web, integração entre frontend e backend, autenticação, banco de dados relacional e implantação em nuvem.
+**Projeto Final — SENAI**  
+Curso Técnico em Desenvolvimento de Sistemas  
+2026
