@@ -36,6 +36,17 @@ https://sistemadereservas-2.onrender.com
 **Repositório GitHub:**  
 https://github.com/lucvncdevz/SistemaDeReservas
 
+### Contas para testes
+
+Para facilitar a avaliação e os testes da aplicação, estão disponíveis as seguintes contas de demonstração:
+
+| Tipo de acesso | Usuário | Senha |
+|---|---|---|
+| Usuário comum | `teste@gmail` | `1234` |
+| Administrador | `Admin@gmail.com` | `Admin123` |
+
+**Importante:** essas contas devem ser utilizadas exclusivamente para testes. Não utilize dados pessoais ou informações reais nessas contas.
+
 ## Modelagem do banco de dados
 
 A modelagem do banco foi desenvolvida utilizando o BRModelo Web, contemplando os modelos conceitual e lógico, além da implementação física no PostgreSQL.
