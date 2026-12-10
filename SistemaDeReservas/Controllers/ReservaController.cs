@@ -17,13 +17,19 @@ namespace SistemaDeReservas.Controllers
         private readonly AppDbContext _db;
 
         private static readonly TimeZoneInfo BrTimeZone = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "E. South America Standard Time" : "America/Sao_Paulo"
+            OperatingSystem.IsWindows()
+                ? "E. South America Standard Time"
+                : "America/Sao_Paulo"
         );
 
         public ReservasController(AppDbContext db)
         {
             _db = db;
         }
+
+        // =====================================================
+        // GET - LISTAR RESERVAS
+        // =====================================================
 
         [Authorize]
         [HttpGet]
@@ -44,7 +50,10 @@ namespace SistemaDeReservas.Controllers
 
                 if (string.IsNullOrWhiteSpace(emailToken))
                 {
-                    return Unauthorized(new { erro = "Token sem claim de e-mail do usuário." });
+                    return Unauthorized(new
+                    {
+                        erro = "Token sem claim de e-mail do usuário."
+                    });
                 }
 
                 var emailNormalizado = emailToken.Trim().ToLower();
@@ -77,10 +86,19 @@ namespace SistemaDeReservas.Controllers
                 var inicioDiaLocal = dia.ToDateTime(TimeOnly.MinValue);
                 var fimDiaLocal = dia.AddDays(1).ToDateTime(TimeOnly.MinValue);
 
-                var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(inicioDiaLocal, BrTimeZone);
-                var fimUtc = TimeZoneInfo.ConvertTimeToUtc(fimDiaLocal, BrTimeZone);
+                var inicioUtc = TimeZoneInfo.ConvertTimeToUtc(
+                    inicioDiaLocal,
+                    BrTimeZone
+                );
 
-                query = query.Where(r => r.Inicio < fimUtc && r.Fim > inicioUtc);
+                var fimUtc = TimeZoneInfo.ConvertTimeToUtc(
+                    fimDiaLocal,
+                    BrTimeZone
+                );
+
+                query = query.Where(r =>
+                    r.Inicio < fimUtc &&
+                    r.Fim > inicioUtc);
             }
 
             var reservas = await query
@@ -97,6 +115,10 @@ namespace SistemaDeReservas.Controllers
 
             return Ok(reservas);
         }
+
+        // =====================================================
+        // POST - CRIAR RESERVA
+        // =====================================================
 
         [Authorize]
         [HttpPost]
@@ -128,7 +150,10 @@ namespace SistemaDeReservas.Controllers
 
             if (string.IsNullOrWhiteSpace(responsavelNome))
             {
-                return BadRequest(new { erro = "Informe o nome do responsável." });
+                return BadRequest(new
+                {
+                    erro = "Informe o nome do responsável."
+                });
             }
 
             var reserva = new Reserva
@@ -171,7 +196,8 @@ namespace SistemaDeReservas.Controllers
                 );
             }
             catch (DbUpdateException ex)
-                when (ex.InnerException is PostgresException pg && pg.SqlState == "23P01")
+                when (ex.InnerException is PostgresException pg &&
+                      pg.SqlState == "23P01")
             {
                 return Conflict(new
                 {
@@ -179,11 +205,103 @@ namespace SistemaDeReservas.Controllers
                 });
             }
             catch (DbUpdateException ex)
-                when (ex.InnerException is PostgresException pg && pg.SqlState == "23503")
+                when (ex.InnerException is PostgresException pg &&
+                      pg.SqlState == "23503")
             {
-                return BadRequest(new { erro = "A sala informada não existe." });
+                return BadRequest(new
+                {
+                    erro = "A sala informada não existe."
+                });
             }
         }
+
+        // =====================================================
+        // PUT - ATUALIZAR RESERVA
+        // =====================================================
+
+        [Authorize]
+        [HttpPut("{id:long}")]
+        public async Task<IActionResult> AtualizarReserva(
+            long id,
+            [FromBody] AtualizarReservaRequest req,
+            CancellationToken ct)
+        {
+            var emailToken = User.FindFirstValue(ClaimTypes.Email)
+                ?? User.FindFirstValue("email");
+
+            if (string.IsNullOrWhiteSpace(emailToken))
+            {
+                return Unauthorized(new
+                {
+                    erro = "Token sem claim de e-mail do usuário."
+                });
+            }
+
+            var emailNormalizado = emailToken.Trim().ToLower();
+
+            var reserva = await _db.Reservas.FirstOrDefaultAsync(
+                r => r.Id == id &&
+                     r.ResponsavelEmail != null &&
+                     r.ResponsavelEmail.ToLower() == emailNormalizado,
+                ct
+            );
+
+            if (reserva == null)
+            {
+                return NotFound(new
+                {
+                    erro = "Reserva não encontrada ou você não tem permissão para alterá-la."
+                });
+            }
+
+            if (req.Fim <= req.Inicio)
+            {
+                return BadRequest(new
+                {
+                    erro = "O horário de término deve ser maior que o de início."
+                });
+            }
+
+            if (req.SalaId.HasValue)
+            {
+                reserva.SalaId = req.SalaId.Value;
+            }
+
+            reserva.Inicio = req.Inicio.ToUniversalTime();
+            reserva.Fim = req.Fim.ToUniversalTime();
+
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+
+                return Ok(new
+                {
+                    mensagem = "Reserva atualizada com sucesso."
+                });
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pg &&
+                      pg.SqlState == "23P01")
+            {
+                return Conflict(new
+                {
+                    erro = "Já existe uma reserva confirmada nesse intervalo para esta sala."
+                });
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pg &&
+                      pg.SqlState == "23503")
+            {
+                return BadRequest(new
+                {
+                    erro = "A sala informada não existe."
+                });
+            }
+        }
+
+        // =====================================================
+        // DELETE - EXCLUIR RESERVA
+        // =====================================================
 
         [Authorize]
         [HttpDelete("{id:long}")]
@@ -227,6 +345,10 @@ namespace SistemaDeReservas.Controllers
         }
     }
 
+    // =========================================================
+    // DTOs
+    // =========================================================
+
     public record ReservaDto(
         long Id,
         long SalaId,
@@ -240,6 +362,12 @@ namespace SistemaDeReservas.Controllers
         long SalaId,
         string? ResponsavelNome,
         string? ResponsavelEmail,
+        DateTimeOffset Inicio,
+        DateTimeOffset Fim
+    );
+
+    public record AtualizarReservaRequest(
+        long? SalaId,
         DateTimeOffset Inicio,
         DateTimeOffset Fim
     );
